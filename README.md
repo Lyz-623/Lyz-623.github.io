@@ -58,7 +58,7 @@ A single light theme on warm paper (#f7f5f0). Newsreader (serif) sets the name,
 titles and all reading text (intro, research interests, news, publication
 authors and venue, project descriptions); Source Sans 3 sets labels, dates,
 buttons, navigation and the footer. `assets/crossref-mark.svg` is the Crossref
-mark taken from `assets/crossref-logo-landscape.svg`. Deep teal
+mark from Crossref's brand assets (landscape logo, mark only). Deep teal
 (#2f6a71) is the only accent colour, and ochre (#8c621c) is reserved for small
 labels such as news dates and project kinds. Only publications and projects sit
 in cards; the remaining sections are plain typography. Motion is limited to the
