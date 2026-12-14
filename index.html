@@ -20,7 +20,7 @@
   <script>
     document.documentElement.classList.add("has-js");
   </script>
-  <link rel="stylesheet" href="assets/main.css?v=20261122-note">
+  <link rel="stylesheet" href="assets/main.css?v=20261214-scholar">
   <script src="assets/visit-count.js?v=20261010" defer></script>
 </head>
 <body>
@@ -189,16 +189,20 @@
                 <span class="equal-note">(*Equal contribution)</span>
               </p>
               <p class="paper-venue"><em>Analytical Chemistry</em>, 2026.</p>
+              <!-- Google Scholar counts are refreshed weekly by .github/workflows/update-citations.yml -->
               <p class="paper-links link-row">
                 <span class="link-row-primary">
                   <a class="action-link" href="https://pubs.acs.org/doi/10.1021/acs.analchem.5c07805" target="_blank" rel="noopener">Website</a>
                 </span>
-                <a class="metric-badge" href="https://doi.org/10.1021/acs.analchem.5c07805" target="_blank" rel="noopener" data-crossref-citations="10.1021/acs.analchem.5c07805" aria-label="Crossref citation count, 0 citations">
-                  <span class="metric-label metric-label-crossref">
-                    <img class="metric-brand-mark" src="assets/crossref-mark.svg" width="10" height="14" alt="">
-                    <span>Crossref</span>
+                <a class="metric-badge" href="https://scholar.google.com/scholar?q=%22A+Simulation-Driven+Deep+Learning+Approach+for+Artifact-Resistant+Raman+Spectral+Unmixing%22" target="_blank" rel="noopener" data-scholar-paper="li2026-anal-chem" aria-label="Google Scholar citations">
+                  <span class="metric-label">
+                    <svg class="metric-icon metric-icon-scholar" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                      <path d="M22 10 12 4 2 10l10 6 10-6z"></path>
+                      <path d="M6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5"></path>
+                    </svg>
+                    <span>Google Scholar</span>
                   </span>
-                  <span class="metric-count" data-metric-count>0</span>
+                  <span class="metric-count" data-scholar-count></span>
                 </a>
               </p>
             </div>
@@ -224,12 +228,15 @@
                   <a class="action-link" href="assets/publications/519290.pdf" target="_blank" rel="noopener">Preprint</a>
                   <a class="action-link" href="https://doi.org/10.5281/zenodo.10824433" target="_blank" rel="noopener">Data</a>
                 </span>
-                <a class="metric-badge" href="https://doi.org/10.1364/ol.519290" target="_blank" rel="noopener" data-crossref-citations="10.1364/ol.519290" aria-label="Crossref citation count, 2 citations">
-                  <span class="metric-label metric-label-crossref">
-                    <img class="metric-brand-mark" src="assets/crossref-mark.svg" width="10" height="14" alt="">
-                    <span>Crossref</span>
+                <a class="metric-badge" href="https://scholar.google.com/scholar?q=%223D+drift+correction+for+super-resolution+imaging+with+a+single+laser+light%22" target="_blank" rel="noopener" data-scholar-paper="li2024-optics-letters" aria-label="Google Scholar citations">
+                  <span class="metric-label">
+                    <svg class="metric-icon metric-icon-scholar" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                      <path d="M22 10 12 4 2 10l10 6 10-6z"></path>
+                      <path d="M6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5"></path>
+                    </svg>
+                    <span>Google Scholar</span>
                   </span>
-                  <span class="metric-count" data-metric-count>2</span>
+                  <span class="metric-count" data-scholar-count></span>
                 </a>
               </p>
             </div>
@@ -270,7 +277,7 @@
           <!-- data-map-id is the d parameter of this site's MapMyVisitors embed code. -->
           <span class="footer-visits" data-map-id="ZQ_U7cD-OUvXGN-t1cr9xBAF6WZb5q7dhCy1pAEroJ0" hidden><span data-visit-count></span> visits</span>
           <!-- Keep this date synchronized with every deployed site change. -->
-          <p>© 2026 Yunze Li · Department of Physics, Politecnico di Milano · Last edited November 22, 2026</p>
+          <p>© 2026 Yunze Li · Department of Physics, Politecnico di Milano · Last edited December 14, 2026</p>
         </footer>
   </main>
   <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top">
@@ -413,111 +420,9 @@
         });
       };
 
-      const githubTags = document.querySelectorAll("[data-github-stars]");
-      const crossrefTags = document.querySelectorAll("[data-crossref-citations]");
-      const cacheTtl = 24 * 60 * 60 * 1000;
-
-
       setupActiveNavigation();
       setupBackToTop();
 
-      if ((!githubTags.length && !crossrefTags.length) || !window.fetch) {
-        return;
-      }
-
-      const formatter = new Intl.NumberFormat("en", {
-        notation: "compact",
-        maximumFractionDigits: 1
-      });
-
-      const getCachedMetric = (key) => {
-        try {
-          const cached = JSON.parse(window.localStorage.getItem(key));
-
-          if (!cached || typeof cached.count !== "number" || typeof cached.updatedAt !== "number") {
-            return null;
-          }
-
-          return cached;
-        } catch {
-          return null;
-        }
-      };
-
-      const setCachedMetric = (key, count) => {
-        try {
-          window.localStorage.setItem(key, JSON.stringify({
-            count,
-            updatedAt: Date.now()
-          }));
-        } catch {}
-      };
-
-      const updateTag = (tag, count, label) => {
-        const formattedCount = formatter.format(count);
-        const countNode = tag.querySelector("[data-metric-count]");
-
-        if (countNode) {
-          countNode.textContent = formattedCount;
-        }
-
-        tag.setAttribute("aria-label", `${label}, ${formattedCount}`);
-      };
-
-      const refreshMetric = (key, tags, label, requestMetric) => {
-        const cached = getCachedMetric(key);
-
-        if (cached) {
-          tags.forEach((tag) => updateTag(tag, cached.count, label));
-        }
-
-        if (cached && Date.now() - cached.updatedAt < cacheTtl) {
-          return;
-        }
-
-        requestMetric()
-          .then((count) => {
-            if (typeof count !== "number") {
-              return;
-            }
-
-            setCachedMetric(key, count);
-            tags.forEach((tag) => updateTag(tag, count, label));
-          })
-          .catch(() => {});
-      };
-
-      const repos = [...new Set([...githubTags].map((tag) => tag.dataset.githubStars).filter(Boolean))];
-
-      repos.forEach((repo) => {
-        const matchingTags = [...githubTags].filter((tag) => tag.dataset.githubStars === repo);
-
-        refreshMetric(`github-stars:20260614:${repo}`, matchingTags, `${repo} GitHub stars`, () =>
-          fetch(`https://api.github.com/repos/${repo}`, {
-            headers: {
-              Accept: "application/vnd.github+json"
-            }
-          })
-            .then((response) => (response.ok ? response.json() : null))
-            .then((data) => data && data.stargazers_count)
-        );
-      });
-
-      const dois = [...new Set([...crossrefTags].map((tag) => tag.dataset.crossrefCitations).filter(Boolean))];
-
-      dois.forEach((doi) => {
-        const matchingTags = [...crossrefTags].filter((tag) => tag.dataset.crossrefCitations === doi);
-
-        refreshMetric(`crossref-citations:${doi}`, matchingTags, `Crossref citation count for ${doi}`, () =>
-          fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`, {
-            headers: {
-              Accept: "application/json"
-            }
-          })
-            .then((response) => (response.ok ? response.json() : null))
-            .then((data) => data && data.message && data.message["is-referenced-by-count"])
-        );
-      });
     })();
   </script>
 </body>

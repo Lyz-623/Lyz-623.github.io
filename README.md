@@ -57,9 +57,20 @@ Design notes
 A single light theme on warm paper (#f7f5f0). Newsreader (serif) sets the name,
 titles and all reading text (intro, research interests, news, publication
 authors and venue, project descriptions); Source Sans 3 sets labels, dates,
-buttons, navigation and the footer. `assets/crossref-mark.svg` is the Crossref
-mark from Crossref's brand assets (landscape logo, mark only). Deep teal
+buttons, navigation and the footer. Deep teal
 (#2f6a71) is the only accent colour, and ochre (#8c621c) is reserved for small
 labels such as news dates and project kinds. Only publications and projects sit
 in cards; the remaining sections are plain typography. Motion is limited to the
 sliding nav underline and the back-to-top button.
+
+Citation counts
+---------------
+
+The "Google Scholar" badge on each publication shows its citation count from
+https://scholar.google.com/citations?user=NIT1ZyoAAAAJ. Google Scholar has no
+official API, so `.github/workflows/update-citations.yml` runs
+`scripts/update_citations.py` every Monday (and on demand from the Actions
+tab): it reads the profile through SerpApi, using the repository secret
+`SERPAPI_KEY`, and commits new counts into `index.html` when they change. A
+badge stays hidden until its count has been filled in. To add a paper, give
+its badge `data-scholar-paper` and a Scholar search link with the exact title.
